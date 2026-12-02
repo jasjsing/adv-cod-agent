@@ -26,8 +26,11 @@ class Config:
     # QGenie is the only supported LLM for now.
     qgenie_api_key: str = os.getenv("QGENIE_API_KEY", "")
     qgenie_endpoint: str = os.getenv("QGENIE_API_ENDPOINT", "")  # empty = SDK default
-    qgenie_model: str = os.getenv("QGENIE_MODEL", "")  # empty = SDK default ("Turbo")
-    llm_timeout: int = int(os.getenv("LLM_TIMEOUT", "120"))
+    qgenie_model: str = os.getenv("QGENIE_MODEL", "")  # empty = "Pro"
+    qgenie_fallback_model: str = os.getenv("QGENIE_FALLBACK_MODEL", "")
+    llm_max_tokens: int = int(os.getenv("LLM_MAX_TOKENS", "8000"))  # Pro reasoning eats budget first
+    ca_bundle: str = os.getenv("CA_BUNDLE", "")  # empty = build certifi + Windows trust bundle
+    llm_timeout: int = int(os.getenv("LLM_TIMEOUT", "180"))
 
     max_attempts: int = int(os.getenv("MAX_ATTEMPTS", "4"))
     run_timeout: float = float(os.getenv("RUN_TIMEOUT", "5"))

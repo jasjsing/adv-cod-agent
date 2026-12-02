@@ -15,7 +15,7 @@ Give it a Codeforces or AtCoder URL (or paste a statement). It drafts a solution
 
 1. Python 3.10+ (no third-party packages needed).
 2. A C++ compiler: g++/clang++ on PATH, or Visual Studio Build Tools (auto-detected via `vswhere`).
-3. `qgenie-sdk` installed (`pip install qgenie-sdk`). Copy `.env.example` to `.env` and set `QGENIE_API_KEY`. QGenie is the only supported LLM for now.
+3. `qgenie-sdk` installed (`pip install qgenie-sdk`). The API key is read from `~/.qgenie/config.json` (same as the QGenie extension), or from `QGENIE_API_KEY` in `.env` as a fallback. Model defaults to `Pro`. QGenie is the only supported LLM for now.
 
 ## Usage
 
@@ -39,4 +39,5 @@ Chat commands:
 
 - Executables are built in a local temp dir (`BUILD_DIR`), because network shares often block running binaries.
 - Verify the setup without an LLM: `python -m tests.smoke_test`
+- Verify the LLM connection (one tiny chat call): `python -m tests.health_check`
 - LeetCode is not supported, since it is blocked on the work laptop.

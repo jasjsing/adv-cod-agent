@@ -64,8 +64,12 @@ def main() -> None:
         print(f"Compiler: {c['kind']}")
     except RuntimeError as e:
         print(f"Warning: {e}")
-    print(f"LLM: QGenie ({CONFIG.qgenie_model or 'default model'})"
-          + ("" if CONFIG.qgenie_api_key else "  [QGENIE_API_KEY not set]"))
+    from agent.secrets import Secrets, mask
+    try:
+        key_note = f"key {mask(Secrets().get('qgenie_config'))}"
+    except Exception:  # noqa: BLE001
+        key_note = "NO API KEY FOUND (~/.qgenie/config.json or QGENIE_API_KEY)"
+    print(f"LLM: QGenie model {CONFIG.qgenie_model or 'Pro'}, {key_note}")
     new_lines = tips.auto_refresh_if_stale()
     if new_lines is not None:
         print(f"Weekly tips check done: {len(new_lines)} new/changed line(s) in the Coding repo README.")
