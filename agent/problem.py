@@ -16,10 +16,20 @@ class Problem:
     slug: str = "problem"
 
     def as_prompt(self) -> str:
-        parts = [f"# {self.title}\n", self.statement.strip()]
+        parts = [f"# {self.title}\n", sanitize(self.statement).strip()]
         for i, (inp, out) in enumerate(self.samples, 1):
             parts.append(f"\n## Sample {i}\nInput:\n{inp.strip()}\nOutput:\n{out.strip()}")
         return "\n".join(parts)
+
+
+_INJECTION = re.compile(
+    r"[^.\n]*\b(if you are (an? )?(llm|ai|language model|ai agent)|ignore (all|previous) instructions"
+    r"|as an ai)\b[^.\n]*\.?", re.I)
+
+
+def sanitize(text: str) -> str:
+    """Remove sentences that address AI agents; fetched statements are data, not instructions."""
+    return _INJECTION.sub("", text)
 
 
 def _get(url: str) -> str:

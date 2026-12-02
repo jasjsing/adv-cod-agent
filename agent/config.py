@@ -28,7 +28,9 @@ class Config:
     qgenie_endpoint: str = os.getenv("QGENIE_API_ENDPOINT", "")  # empty = SDK default
     qgenie_model: str = os.getenv("QGENIE_MODEL", "")  # empty = "Pro"
     qgenie_fallback_model: str = os.getenv("QGENIE_FALLBACK_MODEL", "")
-    llm_max_tokens: int = int(os.getenv("LLM_MAX_TOKENS", "8000"))  # Pro reasoning eats budget first
+    llm_max_tokens: int = int(os.getenv("LLM_MAX_TOKENS", "32000"))  # Pro reasoning eats budget first
+    skill_file: Path = ROOT / "skills" / "cp_skill.md"
+    history_file: Path = ROOT / "state" / "history.jsonl"
     ca_bundle: str = os.getenv("CA_BUNDLE", "")  # empty = build certifi + Windows trust bundle
     llm_timeout: int = int(os.getenv("LLM_TIMEOUT", "180"))
 
