@@ -1,0 +1,110 @@
+"""Interactive chat for adv-cod-agent.
+
+Usage:
+    python main.py                 # interactive chat
+    python main.py <url>           # solve a single problem and exit
+"""
+import sys
+
+from agent import tips
+from agent.compiler import detect_compiler
+from agent.config import CONFIG
+from agent.llm import LLMError
+from agent.problem import load_problem
+from agent.solver import solve
+
+HELP = """Commands:
+  /solve <url|text>  Solve a Codeforces/AtCoder URL or pasted statement
+  /hint <text>       One-off hint applied to the next solve
+  /tip <text>        Save a permanent tip (stored in tips/tips.md)
+  /tips              Show all tips currently used
+  /refresh           Re-download tips from the Coding repo README
+  /multi             Paste a multi-line statement, finish with a line containing only END
+  /help, /quit
+Anything else you type is treated as a problem URL or statement."""
+
+
+def read_multiline() -> str:
+    print("Paste statement, then a line with only END:")
+    lines = []
+    while True:
+        line = input()
+        if line.strip() == "END":
+            break
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def run_solve(arg: str, hints: list[str]) -> None:
+    try:
+        problem = load_problem(arg)
+    except Exception as e:
+        print(f"Could not load problem: {e}")
+        return
+    print(f"Problem: {problem.title}  ({len(problem.samples)} sample(s))")
+    try:
+        res = solve(problem, notes="\n".join(hints))
+    except LLMError as e:
+        print(f"LLM error: {e}")
+        return
+    except Exception as e:
+        print(f"Error: {e}")
+        return
+    print("\n" + (res.explanation or ""))
+    if res.code:
+        print("\n```cpp\n" + res.code + "\n```")
+        print(f"\nSaved: {res.path}")
+    print("RESULT:", "PASSED samples" if res.ok else "NOT verified (see log above / try /hint)")
+    hints.clear()
+
+
+def main() -> None:
+    try:
+        c = detect_compiler()
+        print(f"Compiler: {c['kind']}")
+    except RuntimeError as e:
+        print(f"Warning: {e}")
+    print(f"LLM: {CONFIG.llm_model} @ {CONFIG.llm_base_url}")
+    print("Type /help for commands.\n")
+
+    if len(sys.argv) > 1:
+        run_solve(sys.argv[1], [])
+        return
+
+    hints: list[str] = []
+    while True:
+        try:
+            line = input("> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if not line:
+            continue
+        cmd, _, arg = line.partition(" ")
+        arg = arg.strip()
+        if cmd in ("/quit", "/exit"):
+            break
+        elif cmd == "/help":
+            print(HELP)
+        elif cmd == "/tip" and arg:
+            tips.add_tip(arg)
+            print("Tip saved.")
+        elif cmd == "/tips":
+            print(tips.all_tips())
+        elif cmd == "/refresh":
+            print("Refreshed." if tips.refresh_remote() else "Could not fetch; using cache.")
+        elif cmd == "/hint" and arg:
+            hints.append(arg)
+            print("Hint noted for next solve.")
+        elif cmd == "/multi":
+            run_solve(read_multiline(), hints)
+        elif cmd == "/solve" and arg:
+            run_solve(arg, hints)
+        elif cmd.startswith("/"):
+            print("Unknown or incomplete command. /help")
+        else:
+            run_solve(line, hints)
+
+
+if __name__ == "__main__":
+    main()

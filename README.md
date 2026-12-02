@@ -1,5 +1,42 @@
 # adv-cod-agent
 
-> Work in progress.
+An interactive LLM agent that solves competitive programming problems in C++.
 
-This README is a placeholder. Project description, setup instructions, and usage details will be added soon.
+Give it a Codeforces or AtCoder URL (or paste a statement). It drafts a solution using your personal tips, compiles it, runs the sample tests, and retries with the failure feedback until the samples pass.
+
+## How it works
+
+1. **Input:** a Codeforces/AtCoder URL, or a pasted statement.
+2. **Tips:** loaded from your Coding repo README (https://github.com/Jasjot784/Coding) plus `tips/tips.md`, which you extend from the chat with `/tip`.
+3. **Solve loop:** LLM draft, compile, run samples, feed errors back, retry (up to `MAX_ATTEMPTS`).
+4. **Output:** the final code is saved to `solutions/<problem>.cpp`.
+
+## Setup
+
+1. Python 3.10+ (no third-party packages needed).
+2. A C++ compiler: g++/clang++ on PATH, or Visual Studio Build Tools (auto-detected via `vswhere`).
+3. Copy `.env.example` to `.env` and set `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` (any OpenAI-compatible endpoint).
+
+## Usage
+
+```
+python main.py                 # interactive chat
+python main.py <url>           # solve one problem and exit
+```
+
+Chat commands:
+
+| Command | Purpose |
+|---|---|
+| `/solve <url or text>` | Solve a problem (plain input works too) |
+| `/multi` | Paste a multi-line statement, end with `END` |
+| `/hint <text>` | One-off hint for the next solve |
+| `/tip <text>` | Save a permanent tip |
+| `/tips` | Show the tips in use |
+| `/refresh` | Re-download the Coding repo README |
+
+## Notes
+
+- Executables are built in a local temp dir (`BUILD_DIR`), because network shares often block running binaries.
+- Verify the setup without an LLM: `python -m tests.smoke_test`
+- LeetCode is not supported, since it is blocked on the work laptop.
