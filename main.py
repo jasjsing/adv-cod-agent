@@ -64,7 +64,13 @@ def main() -> None:
         print(f"Compiler: {c['kind']}")
     except RuntimeError as e:
         print(f"Warning: {e}")
-    print(f"LLM: {CONFIG.llm_model} @ {CONFIG.llm_base_url}")
+    print(f"LLM: QGenie ({CONFIG.qgenie_model or 'default model'})"
+          + ("" if CONFIG.qgenie_api_key else "  [QGENIE_API_KEY not set]"))
+    new_lines = tips.auto_refresh_if_stale()
+    if new_lines is not None:
+        print(f"Weekly tips check done: {len(new_lines)} new/changed line(s) in the Coding repo README.")
+        for l in new_lines[:15]:
+            print("  +", l)
     print("Type /help for commands.\n")
 
     if len(sys.argv) > 1:
@@ -92,7 +98,10 @@ def main() -> None:
         elif cmd == "/tips":
             print(tips.all_tips())
         elif cmd == "/refresh":
-            print("Refreshed." if tips.refresh_remote() else "Could not fetch; using cache.")
+            added = tips.refresh_with_diff()
+            print(f"Refreshed. {len(added)} new/changed line(s).")
+            for l in added[:15]:
+                print("  +", l)
         elif cmd == "/hint" and arg:
             hints.append(arg)
             print("Hint noted for next solve.")

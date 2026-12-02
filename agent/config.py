@@ -1,8 +1,7 @@
 """Configuration loaded from environment variables / a local .env file."""
-import json
 import os
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,16 +23,11 @@ _load_dotenv(ROOT / ".env")
 
 @dataclass
 class Config:
-    # OpenAI-compatible chat-completions endpoint (works for most internal gateways,
-    # OpenAI, Ollama (/v1), vLLM, LiteLLM, etc.)
-    llm_base_url: str = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1")
-    llm_api_key: str = os.getenv("LLM_API_KEY", "")
-    llm_model: str = os.getenv("LLM_MODEL", "qwen2.5-coder")
-    llm_extra_headers: dict = field(
-        default_factory=lambda: json.loads(os.getenv("LLM_EXTRA_HEADERS", "{}"))
-    )
-    llm_verify_ssl: bool = os.getenv("LLM_VERIFY_SSL", "1") != "0"
-    llm_timeout: int = int(os.getenv("LLM_TIMEOUT", "300"))
+    # QGenie is the only supported LLM for now.
+    qgenie_api_key: str = os.getenv("QGENIE_API_KEY", "")
+    qgenie_endpoint: str = os.getenv("QGENIE_API_ENDPOINT", "")  # empty = SDK default
+    qgenie_model: str = os.getenv("QGENIE_MODEL", "")  # empty = SDK default ("Turbo")
+    llm_timeout: int = int(os.getenv("LLM_TIMEOUT", "120"))
 
     max_attempts: int = int(os.getenv("MAX_ATTEMPTS", "4"))
     run_timeout: float = float(os.getenv("RUN_TIMEOUT", "5"))
@@ -42,6 +36,7 @@ class Config:
         "TIPS_README_URL",
         "https://raw.githubusercontent.com/Jasjot784/Coding/main/README.md",
     )
+    tips_refresh_days: int = int(os.getenv("TIPS_REFRESH_DAYS", "7"))
     tips_file: Path = ROOT / "tips" / "tips.md"
     tips_remote_cache: Path = ROOT / "tips" / "remote_readme.md"
     solutions_dir: Path = ROOT / "solutions"

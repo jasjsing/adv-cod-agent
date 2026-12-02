@@ -7,7 +7,7 @@ Give it a Codeforces or AtCoder URL (or paste a statement). It drafts a solution
 ## How it works
 
 1. **Input:** a Codeforces/AtCoder URL, or a pasted statement.
-2. **Tips:** loaded from your Coding repo README (https://github.com/Jasjot784/Coding) plus `tips/tips.md`, which you extend from the chat with `/tip`.
+2. **Tips:** loaded from your Coding repo README (https://github.com/Jasjot784/Coding) plus `tips/tips.md`, which you extend from the chat with `/tip`. The README is re-checked automatically whenever the cache is older than 7 days (`TIPS_REFRESH_DAYS`), and new lines are shown at startup.
 3. **Solve loop:** LLM draft, compile, run samples, feed errors back, retry (up to `MAX_ATTEMPTS`).
 4. **Output:** the final code is saved to `solutions/<problem>.cpp`.
 
@@ -15,7 +15,7 @@ Give it a Codeforces or AtCoder URL (or paste a statement). It drafts a solution
 
 1. Python 3.10+ (no third-party packages needed).
 2. A C++ compiler: g++/clang++ on PATH, or Visual Studio Build Tools (auto-detected via `vswhere`).
-3. Copy `.env.example` to `.env` and set `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` (any OpenAI-compatible endpoint).
+3. `qgenie-sdk` installed (`pip install qgenie-sdk`). Copy `.env.example` to `.env` and set `QGENIE_API_KEY`. QGenie is the only supported LLM for now.
 
 ## Usage
 
