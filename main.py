@@ -12,6 +12,7 @@ from agent.config import CONFIG
 from agent.llm import LLMError
 from agent.problem import load_problem
 from agent.solver import solve
+from agent import reviewer
 
 HELP = """Commands:
   /solve <url|text>  Solve a Codeforces/AtCoder URL or pasted statement
@@ -20,6 +21,8 @@ HELP = """Commands:
   /tips              Show all tips currently used
   /refresh           Re-download tips from the Coding repo README
   /multi             Paste a multi-line statement, finish with a line containing only END
+  /review <url|text> Give a problem + YOUR code; the agent compiles, tests and reviews it
+                     (then paste code ending with END, or type FILE <path>)
   /help, /quit
 Anything else you type is treated as a problem URL or statement."""
 
@@ -33,6 +36,46 @@ def read_multiline() -> str:
             break
         lines.append(line)
     return "\n".join(lines)
+
+
+def read_code() -> str:
+    print("Paste your C++ code, then a line with only END (or type FILE <path>):")
+    lines = []
+    while True:
+        line = input()
+        if line.strip() == "END":
+            break
+        if not lines and line.strip().upper().startswith("FILE "):
+            from pathlib import Path
+            return Path(line.strip()[5:].strip().strip('"')).read_text(encoding="utf-8")
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def run_review(arg: str) -> None:
+    try:
+        problem = load_problem(arg)
+    except Exception as e:
+        print(f"Could not load problem: {e}")
+        return
+    print(f"Problem: {problem.title}  ({len(problem.samples)} sample(s))")
+    code = read_code()
+    if not code.strip():
+        print("No code given.")
+        return
+    try:
+        res = reviewer.review(problem, code)
+    except Exception as e:
+        print(f"Error: {e}")
+        return
+    print("\nCompiled:", "yes" if res.compiled else "NO\n" + res.compile_log[:800])
+    for l in res.sample_report:
+        print(l)
+    print("\n" + res.review)
+    if res.compiled and res.samples_ok is not False:
+        ans = input("\nSave this as a learned solution in history? (y/N) ").strip().lower()
+        if ans == "y":
+            print("Saved:", reviewer.learn(problem, res, code))
 
 
 def run_solve(arg: str, hints: list[str]) -> None:
@@ -111,6 +154,8 @@ def main() -> None:
             print("Hint noted for next solve.")
         elif cmd == "/multi":
             run_solve(read_multiline(), hints)
+        elif cmd == "/review" and arg:
+            run_review(arg)
         elif cmd == "/solve" and arg:
             run_solve(arg, hints)
         elif cmd.startswith("/"):
